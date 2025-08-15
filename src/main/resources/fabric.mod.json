@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "oneitem",
+  "version": "${version}",
+  "name": "OneItem",
+  "description": "Only One Item!",
+  "authors": ["kltyton"],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/oneitem/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.kltyton.oneitem.client.OneitemClient"
+    ],
+    "main": [
+      "com.kltyton.oneitem.Oneitem"
+    ],
+    "jei_mod_plugin": [
+      "com.kltyton.oneitem.jei.OneitemJeiPlugin"
+    ]
+  },
+  "mixins": [
+    "oneitem.mixins.json"
+  ],
+  "accessWidener" : "fufu.accesswidener",
+  "depends": {
+    "fabricloader": "*",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
