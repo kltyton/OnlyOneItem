@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 
 import java.util.HashSet;
@@ -30,6 +31,7 @@ public class OneitemClient implements ClientModInitializer {
     private void hideFromCreativeTabs() {
 
         final Set<Item> hiddenItems = new HashSet<>();
+
         for (Identifier fromId : Oneitem.ITEM_ID_MAP.keySet()) {
             Item item = Registries.ITEM.get(fromId);
             if (item != Items.AIR) {
@@ -37,7 +39,21 @@ public class OneitemClient implements ClientModInitializer {
             }
         }
 
-        // 对所有创造物品组统一处理
+        for (Identifier tagId : Oneitem.TAG_ID_MAP.keySet()) {
+            TagKey<Item> tagKey = TagKey.of(Registries.ITEM.getKey(), tagId);
+
+            Registries.ITEM.getEntryList(tagKey).ifPresent(entryList -> {
+                entryList.forEach(entry -> {
+                    Item item = entry.value();
+                    if (item != Items.AIR) {
+                        hiddenItems.add(item);
+                    }
+                });
+            });
+        }
+
+
+
         ItemGroupEvents.MODIFY_ENTRIES_ALL.register((group, entries) -> {
             entries.getDisplayStacks().removeIf(stack -> hiddenItems.contains(stack.getItem()));
             entries.getSearchTabStacks().removeIf(stack -> hiddenItems.contains(stack.getItem()));

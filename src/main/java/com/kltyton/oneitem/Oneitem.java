@@ -15,20 +15,27 @@ public class Oneitem implements ModInitializer {
     public static final Logger LOGGER = LogManager.getLogger("OnlyOneItem");
     public static OneItemConfig CONFIG;
     public static final Map<Identifier, Identifier> ITEM_ID_MAP = new HashMap<>();
+    public static final Map<Identifier, Identifier> TAG_ID_MAP = new HashMap<>();
+
     @Override
     public void onInitialize() {
         AutoConfig.register(OneItemConfig.class, GsonConfigSerializer::new);
         CONFIG = AutoConfig.getConfigHolder(OneItemConfig.class).getConfig();
 
-        // 把配置转成 Map<Identifier, Identifier>
         CONFIG.itemIdMap.forEach((targetIdStr, sources) -> {
             Identifier targetId = new Identifier(targetIdStr);
             for (String sourceIdStr : sources) {
-                Identifier sourceId = new Identifier(sourceIdStr);
-                ITEM_ID_MAP.put(sourceId, targetId);
+                if (sourceIdStr.startsWith("#")) {
+                    Identifier tagId = new Identifier(sourceIdStr.substring(1));
+                    TAG_ID_MAP.put(tagId, targetId);
+                } else {
+                    Identifier sourceId = new Identifier(sourceIdStr);
+                    ITEM_ID_MAP.put(sourceId, targetId);
+                }
             }
         });
 
-        LOGGER.info("[OnlyOneItem] Loaded {} item mappings", ITEM_ID_MAP.size());
+        LOGGER.info("[OnlyOneItem] Loaded {} item mappings and {} tag mappings",
+                ITEM_ID_MAP.size(), TAG_ID_MAP.size());
     }
 }

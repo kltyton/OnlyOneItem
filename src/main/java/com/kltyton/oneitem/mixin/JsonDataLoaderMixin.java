@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-@Mixin(JsonDataLoader.class)
+@Mixin(value = JsonDataLoader.class, priority = 0)
 public abstract class JsonDataLoaderMixin {
 
     // 支持处理的 JSON 数据类型
@@ -63,10 +63,26 @@ public abstract class JsonDataLoaderMixin {
             JsonElement value = entry.getValue();
 
             if ("item".equals(key) && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
-                Identifier fromId = Identifier.tryParse(value.getAsString());
-                if (fromId != null && Oneitem.ITEM_ID_MAP.containsKey(fromId)) {
-                    Identifier toId = Oneitem.ITEM_ID_MAP.get(fromId);
-                    json.addProperty("item", toId.toString());
+                String valueStr = value.getAsString();
+
+                if (valueStr.startsWith("#")) {
+                    Identifier tagId = Identifier.tryParse(valueStr.substring(1));
+                    if (tagId != null && Oneitem.TAG_ID_MAP.containsKey(tagId)) {
+                        Identifier toId = Oneitem.TAG_ID_MAP.get(tagId);
+                        Oneitem.LOGGER.info("OnlyOneItem:[{}] 文件 {}: 标签 {} → {}", dataType, fileId, tagId, toId);
+                        json.addProperty("item", toId.toString());
+                    } else {
+                        Oneitem.LOGGER.debug("[{}] 文件 {}: 未匹配标签 {}", dataType, fileId, valueStr);
+                    }
+                } else {
+                    Identifier fromId = Identifier.tryParse(valueStr);
+                    if (fromId != null && Oneitem.ITEM_ID_MAP.containsKey(fromId)) {
+                        Identifier toId = Oneitem.ITEM_ID_MAP.get(fromId);
+                        Oneitem.LOGGER.info("OnlyOneItem:[{}] 文件 {}: 物品 {} → {}", dataType, fileId, fromId, toId);
+                        json.addProperty("item", toId.toString());
+                    } else {
+                        Oneitem.LOGGER.debug("[{}] 文件 {}: 未匹配物品 {}", dataType, fileId, valueStr);
+                    }
                 }
             } else if (value.isJsonObject()) {
                 replaceItemIds(value.getAsJsonObject(), fileId, dataType);
@@ -75,6 +91,7 @@ public abstract class JsonDataLoaderMixin {
             }
         }
     }
+
 
     @Unique
     private static void replaceItemIds(JsonArray array, Identifier fileId, String dataType) {

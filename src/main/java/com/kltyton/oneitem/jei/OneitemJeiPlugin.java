@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,6 +36,7 @@ public class OneitemJeiPlugin implements IModPlugin {
         Collection<ItemStack> allStacks = ingredientManager.getAllIngredients(VanillaTypes.ITEM_STACK);
 
         List<ItemStack> toRemove = new ArrayList<>();
+
         for (Identifier fromId : Oneitem.ITEM_ID_MAP.keySet()) {
             Item item = Registries.ITEM.get(fromId);
             if (item == Items.AIR) continue;
@@ -46,8 +48,26 @@ public class OneitemJeiPlugin implements IModPlugin {
             }
         }
 
+        for (Identifier tagId : Oneitem.TAG_ID_MAP.keySet()) {
+            TagKey<Item> tagKey = TagKey.of(Registries.ITEM.getKey(), tagId);
+
+            Registries.ITEM.getEntryList(tagKey).ifPresent(entryList -> {
+                entryList.forEach(entry -> {
+                    Item item = entry.value();
+                    for (ItemStack stack : allStacks) {
+                        if (stack.isOf(item)) {
+                            toRemove.add(stack);
+                        }
+                    }
+                });
+            });
+        }
+
+
         if (!toRemove.isEmpty()) {
             ingredientManager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, toRemove);
         }
+
+
     }
 }

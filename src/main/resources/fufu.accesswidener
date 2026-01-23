@@ -3,4 +3,5 @@ accessible field net/minecraft/registry/tag/TagEntry required Z
 accessible field net/minecraft/registry/tag/TagEntry id Lnet/minecraft/util/Identifier;
 accessible field net/minecraft/registry/tag/TagEntry tag Z
 accessible class net/minecraft/registry/tag/TagEntry
+accessible class net/minecraft/registry/tag/TagGroupLoader$TagDependencies
 
